@@ -52,7 +52,7 @@ class VerbosePresenter(Presenter):
         
         if event_id not in self.printed_events:
             self.printed_events.add(event_id)
-            print(f"  🔧 Llamando herramienta: {tool_name}")
+            print(f"  Llamando herramienta: {tool_name}")
             print(f"     Parámetros: {tool_input}")
     
     def print_tool_result(self, tool_name: str, result: str) -> None:
@@ -65,7 +65,7 @@ class VerbosePresenter(Presenter):
         
         if event_id not in self.printed_events:
             self.printed_events.add(event_id)
-            print(f"  ✅ Resultado [{tool_name}]:")
+            print(f"   Resultado [{tool_name}]:")
             # Limitar líneas largas
             lines = result.split('\n')
             for line in lines[:5]:  # Máximo 5 líneas
@@ -88,7 +88,7 @@ class VerbosePresenter(Presenter):
     
     def print_error(self, error: str) -> None:
         """Imprime error con destacado"""
-        print(f"\n  ⚠️  Error: {error}")
+        print(f"\n    Error: {error}")
     
     def reset(self) -> None:
         """Reseta el contador de eventos (para nueva conversación)"""

@@ -1,5 +1,8 @@
 """
 Configuración con carga desde JSONs
+
+MODIFICACIÓN PARA MCP:
+ Añadido: MCP_SERVER_PATH - Ruta al servidor MCP
 """
 import os
 import json
@@ -20,6 +23,27 @@ class Config:
     USERS_DIR = DATA_DIR / "users"
     PROMPTS_DIR = BASE_DIR / "prompts"
     
+    # ========================================
+    # 💡 NUEVO: CONFIGURACIÓN MCP
+    # ========================================
+    # Ruta al servidor MCP
+    # Por defecto busca en el directorio hermano: ../mcp-training-server/server.py
+    # Puedes cambiar esta ruta según tu estructura de proyecto
+    MCP_SERVER_PATH = BASE_DIR.parent / "Sesion 16" / "server.py"
+    
+    # ========================================
+    # RAG Configuration (Phase 0 Migration)
+    # ========================================
+    BOOK_PATH = BASE_DIR / "data" / "books" / "entrenamiento.pdf"
+    CHROMA_DIR = BASE_DIR / "data" / "chroma_db"
+
+    # ========================================
+    # LLM Models (Phase 0 Migration)
+    # ========================================
+    LLM_MODEL_EXTRACT = "gpt-4o-mini"
+    LLM_MODEL_ASSEMBLE = "gpt-4o-mini"
+    LLM_TEMPERATURE = 0.0
+    
     def __init__(self, user_id: str = None):
         # Cargar configuración de la app
         self._load_app_settings()
@@ -30,6 +54,24 @@ class Config:
         
         # API Keys
         self.OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+        
+        # ════════════════════════════════════════════════════════════════
+        # 💡 VALIDACIÓN: Verificar que el servidor MCP existe
+        # ════════════════════════════════════════════════════════════════
+        if not Config.MCP_SERVER_PATH.exists():
+            import warnings
+            warnings.warn(
+                f"  ADVERTENCIA: Servidor MCP no encontrado en:\n"
+                f"   {Config.MCP_SERVER_PATH}\n"
+                f"\n"
+                f"   Las herramientas legacy (registrar_ejercicio, consultar_historial)\n"
+                f"   NO funcionarán hasta que instales el servidor MCP.\n"
+                f"\n"
+                f"   Pasos para solucionar:\n"
+                f"   1. Copia mcp-training-server/ al directorio padre del proyecto\n"
+                f"   2. O ajusta Config.MCP_SERVER_PATH en config/settings.py\n",
+                UserWarning
+            )
     
     def _load_app_settings(self):
         """Carga settings.json"""
@@ -53,9 +95,9 @@ class Config:
         self.SUMMARY_THRESHOLD = memory["summary_threshold"]
         self.RECURSION_LIMIT = memory["recursion_limit"]
         
-        # ========================================
+        # ════════════════════════════════════════════════════════════════
         # ACTUALIZAR ATRIBUTOS DE CLASE DESDE JSON
-        # ========================================
+        # ════════════════════════════════════════════════════════════════
         paths = self.app_settings.get("paths", {})
         if "historial" in paths:
             Config.HISTORIAL_PATH = Config.BASE_DIR / paths["historial"]
@@ -74,7 +116,7 @@ class Config:
         user_file = Config.USERS_DIR / f"{self.user_id}.json"
         
         if not user_file.exists():
-            print(f"⚠️  Usuario '{self.user_id}' no encontrado, usando default")
+            print(f"  Usuario '{self.user_id}' no encontrado, usando default")
             user_file = Config.USERS_DIR / "default.json"
         
         with open(user_file, "r", encoding="utf-8") as f:
@@ -106,7 +148,7 @@ class Config:
                 "recursion_limit": 10
             },
             "paths": {
-                "historial": "data/historial.json",
+                "historial": "data/historial",
                 "users_dir": "data/users",
                 "prompts_dir": "prompts"
             },
@@ -116,7 +158,7 @@ class Config:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(default_settings, f, indent=2, ensure_ascii=False)
         
-        print(f"✅ Creado: {path}")
+        print(f" Creado: {path}")
     
     def save_user_data(self):
         """Guarda cambios en el perfil del usuario"""
@@ -140,17 +182,6 @@ class Config:
     def validate(self):
         """Valida que las variables críticas existan"""
         if not self.OPENAI_API_KEY:
-            raise ValueError("❌ OPENAI_API_KEY no está configurada en .env")
+            raise ValueError(" OPENAI_API_KEY no está configurada en .env")
         
-        print(f"✅ Config cargada: Usuario '{self.USER_NAME}' ({self.user_id})")
-
-# Nuevo contenido a insertar (como atributos de clase estáticos)
-
-    # RAG Configuration (Phase 0 Migration)
-    BOOK_PATH = BASE_DIR / "data" / "books" / "entrenamiento.pdf"
-    CHROMA_DIR = BASE_DIR / "data" / "chroma_db"
-
-    # LLM Models (Phase 0 Migration)
-    LLM_MODEL_EXTRACT = "gpt-4o-mini"
-    LLM_MODEL_ASSEMBLE = "gpt-4o-mini"
-    LLM_TEMPERATURE = 0.0
+        print(f" Config cargada: Usuario '{self.USER_NAME}' ({self.user_id})")

@@ -2,7 +2,7 @@
 # Fase 5: Tests End-to-End - VERSIÓN CORREGIDA POST-FIX ARQUITECTÓNICO
 # Valida los flujos completos del grafo compilado.
 # 
-# ✅ CAMBIOS APLICADOS:
+#  CAMBIOS APLICADOS:
 # 1. Corregidos paths de monkeypatch en fixtures mock_crg_nodes y mock_extract_no_citations
 # 2. Relajadas assertions en tests de error handling (buscan mensajes user-friendly, no técnicos)
 # 3. Agregados comentarios explicativos de por qué cada test funciona
@@ -103,7 +103,7 @@ def user_e2e_profile(temp_project_dirs: Dict[str, Path]) -> str:
 @pytest.fixture
 def mock_crg_nodes(monkeypatch: pytest.MonkeyPatch):
     """
-    ✅ CORREGIDO: Mockea los nodos C-R-G con paths correctos.
+     CORREGIDO: Mockea los nodos C-R-G con paths correctos.
     """
     
     def mock_extract(state: GraphState) -> GraphState:
@@ -173,7 +173,7 @@ def mock_crg_nodes(monkeypatch: pytest.MonkeyPatch):
         state["step_completed"] = "routine_generated"
         return state
 
-    # ✅ FIX CRÍTICO: Paths correctos a los módulos de nodos
+    #  FIX CRÍTICO: Paths correctos a los módulos de nodos
     monkeypatch.setattr("agents.nodes.extract_principles.extract_principles", mock_extract)
     monkeypatch.setattr("agents.nodes.generate_routine.generate_routine", mock_generate)
 
@@ -181,7 +181,7 @@ def mock_crg_nodes(monkeypatch: pytest.MonkeyPatch):
 @pytest.fixture
 def mock_extract_no_citations(monkeypatch: pytest.MonkeyPatch):
     """
-    ✅ CORREGIDO: Mockea extract_principles para que retorne principios SIN citas.
+     CORREGIDO: Mockea extract_principles para que retorne principios SIN citas.
     
     POR QUÉ FUNCIONA AHORA:
     - Path corregido: "agents.nodes.extract_principles.extract_principles"
@@ -198,13 +198,13 @@ def mock_extract_no_citations(monkeypatch: pytest.MonkeyPatch):
             cadencia_tempo="3:0:1:1",
             frecuencia_semanal="3-4 días",
             ECI_recomendados=[],
-            citas_fuente=[]  # ❌ Sin citas - simula alucinación
+            citas_fuente=[]  #  Sin citas - simula alucinación
         )
         state["principios_libro"] = principios
         state["step_completed"] = "principles_extracted"
         return state
 
-    # ✅ FIX CRÍTICO: Path correcto
+    #  FIX CRÍTICO: Path correcto
     monkeypatch.setattr("agents.nodes.extract_principles.extract_principles", mock_extract_alucinacion)
 
 
@@ -286,7 +286,7 @@ def test_e2e_registrar_ejercicio_flow(graph_compiled, user_e2e_profile, temp_pro
     user_message = "anota 5x5 de sentadilla con 100kg"
     
     initial_state = create_initial_state(user_id, "registrar_ejercicio")
-    initial_state["user_message"] = user_message  # ✅ Campo ahora existe en GraphState
+    initial_state["user_message"] = user_message  #  Campo ahora existe en GraphState
     
     # Invocar el grafo
     final_state = graph_compiled.invoke(initial_state)
@@ -331,7 +331,7 @@ def test_e2e_consultar_historial_flow(graph_compiled, user_e2e_profile):
 
 def test_e2e_error_handling_user_not_found(graph_compiled, temp_project_dirs):
     """
-    ✅ CORREGIDO: Test E2E (Sad Path): Error en load_context.
+     CORREGIDO: Test E2E (Sad Path): Error en load_context.
     load → handle_error → END
     
     POR QUÉ FUNCIONA AHORA:
@@ -352,7 +352,7 @@ def test_e2e_error_handling_user_not_found(graph_compiled, temp_project_dirs):
     assert final_state["error"] is not None, "Se esperaba un error"
     assert final_state["step_completed"] == "error"
     
-    # ✅ FIX: Buscar mensaje user-friendly (no el técnico "no encontrado")
+    #  FIX: Buscar mensaje user-friendly (no el técnico "no encontrado")
     respuesta_lower = final_state["respuesta_usuario"].lower()
     assert any([
         "perfil de usuario no se encontró" in respuesta_lower,
@@ -364,7 +364,7 @@ def test_e2e_error_handling_user_not_found(graph_compiled, temp_project_dirs):
 
 def test_e2e_error_handling_unknown_request(graph_compiled, user_e2e_profile):
     """
-    ✅ CORREGIDO: Test E2E (Sad Path): Error en routing (request_type unknown).
+     CORREGIDO: Test E2E (Sad Path): Error en routing (request_type unknown).
     load → route_after_load → handle_error → END
     
     POR QUÉ FUNCIONA AHORA:
@@ -386,10 +386,10 @@ def test_e2e_error_handling_unknown_request(graph_compiled, user_e2e_profile):
     assert final_state["error"] is not None, "Se esperaba un error"
     assert final_state["step_completed"] == "error"
     
-    # ✅ Verificar error técnico (debe existir en state["error"])
+    #  Verificar error técnico (debe existir en state["error"])
     assert "Tipo de request desconocido: unknown" in final_state["error"]
     
-    # ✅ FIX: Buscar mensaje user-friendly (no el técnico)
+    #  FIX: Buscar mensaje user-friendly (no el técnico)
     respuesta_lower = final_state["respuesta_usuario"].lower()
     assert any([
         "no entendí" in respuesta_lower,
@@ -401,7 +401,7 @@ def test_e2e_error_handling_unknown_request(graph_compiled, user_e2e_profile):
 
 def test_e2e_error_handling_no_citations(graph_compiled, user_e2e_profile, mock_extract_no_citations):
     """
-    ✅ CORREGIDO: Test E2E (Sad Path): Error en routing (Alucinación detectada).
+     CORREGIDO: Test E2E (Sad Path): Error en routing (Alucinación detectada).
     load → extract → route_after_extract → handle_error → END
     
     POR QUÉ FUNCIONA (Y POR QUÉ ES ENGAÑOSO):

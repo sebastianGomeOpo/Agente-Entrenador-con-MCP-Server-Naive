@@ -38,7 +38,7 @@ def init_vectorstore(force: bool = False) -> bool:
         # La lógica de creación/carga ahora está encapsulada
         vector_store_manager.get_or_create_vectorstore() # Esto llamará a build_vectorstore si es necesario
 
-        logger.info(f"✅ Vector store inicializado/cargado en: {chroma_dir_str}")
+        logger.info(f" Vector store inicializado/cargado en: {chroma_dir_str}")
         return True
 
     except FileNotFoundError as e:
@@ -61,11 +61,11 @@ def main():
     success = init_vectorstore(force=args.force)
 
     if not success:
-        logger.error("❌ Inicialización del Vector Store FALLIDA.")
+        logger.error(" Inicialización del Vector Store FALLIDA.")
         sys.exit(1)
     else:
         # El mensaje de éxito específico (creado o cargado) ya lo da el manager
-        logger.info("✅ Script de inicialización finalizado.")
+        logger.info(" Script de inicialización finalizado.")
         sys.exit(0)
 
 if __name__ == "__main__":

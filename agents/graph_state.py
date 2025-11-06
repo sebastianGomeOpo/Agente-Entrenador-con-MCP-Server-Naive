@@ -101,9 +101,9 @@ class GraphState(TypedDict, total=False):
     - agents/nodes/legacy.py (call_legacy_query): Resultados de historial
     
     Formato típico:
-    - Éxito: "✅ Rutina guardada exitosamente en tu perfil."
-    - Error: "❌ Lo siento, hubo un problema: [mensaje amigable]"
-    - Legacy: "✅ Registrado: sentadilla - 5x5 @ 100kg"
+    - Éxito: " Rutina guardada exitosamente en tu perfil."
+    - Error: " Lo siento, hubo un problema: [mensaje amigable]"
+    - Legacy: " Registrado: sentadilla - 5x5 @ 100kg"
     
     CRÍTICO: Este campo debe estar declarado para que main.py pueda leer
     la respuesta final y mostrarla al usuario. Sin él, el resultado se pierde.
@@ -173,7 +173,7 @@ def create_initial_state(user_id: str, request_type: str = "crear_rutina") -> Gr
     return GraphState(
         user_id=user_id,
         request_type=request_type,
-        user_message=None,  # ✅ Inicializar explícitamente
+        user_message=None,  #  Inicializar explícitamente
         perfil_usuario=None,
         preferencias_logistica=None,
         principios_libro=None,
@@ -182,7 +182,7 @@ def create_initial_state(user_id: str, request_type: str = "crear_rutina") -> Gr
         error=None,
         timestamp=datetime.now().isoformat(),
         debug_info=None,
-        respuesta_usuario=""  # ✅ Inicializar explícitamente
+        respuesta_usuario=""  #  Inicializar explícitamente
     )
 
 

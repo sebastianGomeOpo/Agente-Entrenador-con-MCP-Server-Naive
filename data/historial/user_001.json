@@ -30,5 +30,13 @@
     "series": 1,
     "repeticiones": 10,
     "peso_kg": 120.0
+  },
+  {
+    "timestamp": "2025-10-27T23:20:34.082718",
+    "user_id": "user_001",
+    "ejercicio": "sentadilla",
+    "series": 1,
+    "repeticiones": 20,
+    "peso_kg": 20.0
   }
 ]

@@ -165,7 +165,7 @@ class PrincipleExtractor:
                 | self.parser
             )
             
-            self.logger.info("✅ Principle extraction RAG chain built successfully.")
+            self.logger.info(" Principle extraction RAG chain built successfully.")
             return chain
 
         except Exception as e:

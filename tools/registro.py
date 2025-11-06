@@ -39,7 +39,7 @@ def registrar_ejercicio(datos_ejercicio: EjercicioEstructurado) -> str:
         # Guardar
         user_context.add_to_historial(nueva_entrada)
         
-        return f"✅ Registrado: {datos_ejercicio.ejercicio} - {datos_ejercicio.series}x{datos_ejercicio.repeticiones} @ {datos_ejercicio.peso_kg}kg"
+        return f" Registrado: {datos_ejercicio.ejercicio} - {datos_ejercicio.series}x{datos_ejercicio.repeticiones} @ {datos_ejercicio.peso_kg}kg"
     
     except Exception as e:
-        return f"❌ Error al registrar: {e}"
+        return f" Error al registrar: {e}"

@@ -36,7 +36,7 @@ ERROR_MESSAGE_MAP = {
     # ─────────────────────────────────────────────────────────────────────
     # GRUPO 3: ERRORES DE PERFIL/CONTEXTO
     # ─────────────────────────────────────────────────────────────────────
-    "no encontrado": "Tu perfil de usuario no se encontró en el sistema.",  # ✅ Genérico para capturar variantes
+    "no encontrado": "Tu perfil de usuario no se encontró en el sistema.",  #  Genérico para capturar variantes
     "Archivo corrupto": "Hubo un problema al leer los datos de tu perfil. Podría estar corrupto.",
     "Perfil incompleto": "A tu perfil le faltan datos esenciales (como nivel u objetivo).",
     "Perfil de usuario no disponible": "No se pudo cargar tu perfil para esta acción.", # Añadido
@@ -54,7 +54,7 @@ ERROR_MESSAGE_MAP = {
     # ─────────────────────────────────────────────────────────────────────
     "Archivo de prompt no encontrado": "Error interno: falta una plantilla necesaria para generar la rutina.",
     "LLM no retornó JSON válido": "La IA generó una respuesta en un formato inesperado y no se pudo procesar.",
-    "Validación fallida": "La rutina generada no parece cumplir con los principios o tus preferencias.",  # ✅ Genérico al final
+    "Validación fallida": "La rutina generada no parece cumplir con los principios o tus preferencias.",  #  Genérico al final
     "Error generando rutina": "Hubo un problema al intentar generar tu rutina.", # Añadido genérico
 
     # --- CORRECCIÓN --- Añadido para cubrir el caso de 'unknown request'
@@ -117,7 +117,7 @@ def handle_error(state: GraphState) -> GraphState:
         if key.lower() in technical_error_lower:
             user_friendly_message = message
             logger.debug(f"Mapped error key '{key}' to message: '{message}'")
-            break  # ✅ Usar el primer match (por eso el orden importa)
+            break  #  Usar el primer match (por eso el orden importa)
     else: # Si el bucle termina sin break
          logger.debug(f"No specific map found for '{technical_error_msg}'. Using default.")
 
@@ -127,7 +127,7 @@ def handle_error(state: GraphState) -> GraphState:
     # ════════════════════════════════════════════════════════════════════
     # --- CORRECCIÓN --- Asegurar que respuesta_usuario siempre se setea
     state["respuesta_usuario"] = (
-        f"❌ Lo siento, hubo un problema: {user_friendly_message}\n"
+        f" Lo siento, hubo un problema: {user_friendly_message}\n"
         f"(Referencia: paso '{failed_step}')"
     )
     state["step_completed"] = "error"  # Mark the final state as error

@@ -22,7 +22,7 @@ def test_split_long_paragraphs(chunk_splitter, sample_long_paragraphs):
     # Assert
     assert isinstance(chunks, list)
     
-    # ✅ FIX: Ajustar expectativa basada en cálculo real
+    #  FIX: Ajustar expectativa basada en cálculo real
     # ~5,400 chars ÷ (1000 - 200 overlap) ≈ 6.75 → 7-8 chunks
     assert 6 <= len(chunks) <= 10, f"Expected 6-10 chunks for ~5,400 chars, but got {len(chunks)}"
     
@@ -30,7 +30,7 @@ def test_split_long_paragraphs(chunk_splitter, sample_long_paragraphs):
     assert all(isinstance(chunk, str) for chunk in chunks), "Chunks should be strings"
     assert all(len(chunk) > 200 for chunk in chunks), "Some chunks are unexpectedly small"
     
-    # ✅ BONUS: Verificar que el chunk_size se respeta (excepto el último)
+    #  BONUS: Verificar que el chunk_size se respeta (excepto el último)
     for i, chunk in enumerate(chunks[:-1]):  # Todos excepto el último
         assert len(chunk) <= 1000, f"Chunk {i} excede el tamaño máximo: {len(chunk)} chars"
         assert len(chunk) >= 200, f"Chunk {i} es demasiado pequeño: {len(chunk)} chars"

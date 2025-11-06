@@ -36,7 +36,7 @@ class TrainingToolsFactory:
             Lista de herramientas @tool con contexto de usuario
         """
         return [
-            calcular_1rm,              # ✅ Sin cambios
-            registrar_ejercicio,       # ✅ Usa UserContext
-            consultar_historial       # ✅ Usa UserContex       # ✅ Usa UserContext
+            calcular_1rm,              #  Sin cambios
+            registrar_ejercicio,       #  Usa UserContext
+            consultar_historial       #  Usa UserContex       #  Usa UserContext
         ]

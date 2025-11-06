@@ -88,7 +88,7 @@ def save_routine(state: GraphState) -> GraphState:
         # --- Transaction End ---
 
         # Success
-        state["respuesta_usuario"] = "✅ Rutina guardada exitosamente en tu perfil."
+        state["respuesta_usuario"] = " Rutina guardada exitosamente en tu perfil."
         state["step_completed"] = "saved"
 
     except (IOError, OSError, shutil.Error) as e:

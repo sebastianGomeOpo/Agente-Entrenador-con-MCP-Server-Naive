@@ -58,7 +58,7 @@ class VectorStoreManager:
                 embedding=self.embedding_function,
                 persist_directory=str(self.config.CHROMA_DIR)
             )
-            self.logger.info("✅ Vector store built and persisted successfully.")
+            self.logger.info(" Vector store built and persisted successfully.")
 
         except Exception as e:
             self.logger.error(f"Error building vector store: {e}", exc_info=True)
@@ -84,7 +84,7 @@ class VectorStoreManager:
                 persist_directory=persist_dir_str,
                 embedding_function=self.embedding_function
             )
-            self.logger.info("✅ Vector store loaded successfully.")
+            self.logger.info(" Vector store loaded successfully.")
             return vector_store
         except Exception as e:
             self.logger.error(f"Error loading vector store from {persist_dir_str}: {e}", exc_info=True)

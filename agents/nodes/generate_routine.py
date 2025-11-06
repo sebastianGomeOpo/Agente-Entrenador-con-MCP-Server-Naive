@@ -139,7 +139,7 @@ def generate_routine(state: GraphState) -> GraphState:
             "principios": principios.model_dump(),
             "perfil": perfil_usuario,
             "preferencias": preferencias_logistica,
-            "format_instructions": output_parser.get_format_instructions()  # ✅ CRÍTICO
+            "format_instructions": output_parser.get_format_instructions()  #  CRÍTICO
         }
         logger.debug(f"Prompt variables prepared: {list(prompt_variables.keys())}")
 
@@ -183,7 +183,7 @@ def generate_routine(state: GraphState) -> GraphState:
             state["error"] = f"Validación fallida: {validation_error}"
             state["step_completed"] = "generate_routine_error"
             
-            # --- ✅ INICIO DE CORRECCIÓN (Problema 2) ---
+            # ---  INICIO DE CORRECCIÓN (Problema 2) ---
             # Asegurarse de que debug_info exista antes de asignarle una clave
             if state.get("debug_info") is None:
                 state["debug_info"] = {}
@@ -199,7 +199,7 @@ def generate_routine(state: GraphState) -> GraphState:
         state["step_completed"] = "routine_generated" # Corrected step name
         
         # Add metadata - Asegurar que debug_info existe
-        # --- ✅ INICIO DE CORRECCIÓN (Problema 2) ---
+        # ---  INICIO DE CORRECCIÓN (Problema 2) ---
         if not isinstance(state.get("debug_info"), dict):
             state["debug_info"] = {}
         # --- FIN DE CORRECCIÓN ---

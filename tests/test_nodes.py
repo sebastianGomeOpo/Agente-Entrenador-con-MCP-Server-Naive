@@ -487,7 +487,7 @@ class TestManejoErrores:
         ✓ Mensaje contiene substring esperado
         ✓ NO expone detalles técnicos
         ✓ Incluye referencia al paso fallido
-        ✓ Inicia con indicador de error ❌
+        ✓ Inicia con indicador de error 
         """
         # Preparación
         state = empty_graph_state.copy()
@@ -501,7 +501,7 @@ class TestManejoErrores:
         assert result_state["step_completed"] == "error"
         assert result_state["respuesta_usuario"] is not None
         assert result_state["respuesta_usuario"] != ""
-        assert "❌" in result_state["respuesta_usuario"]
+        assert "" in result_state["respuesta_usuario"]
         assert substring_esperado.lower() in \
             result_state["respuesta_usuario"].lower()
 

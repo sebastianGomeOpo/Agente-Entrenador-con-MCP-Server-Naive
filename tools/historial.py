@@ -32,7 +32,7 @@ def consultar_historial(ultimos_n: int = 7) -> str:
 
         return resultado
     except Exception as e:
-        return f"❌ Error al consultar historial: {e}"
+        return f" Error al consultar historial: {e}"
 
 @tool
 def estadisticas_usuario() -> str:
@@ -58,4 +58,4 @@ def estadisticas_usuario() -> str:
 
         return resultado
     except Exception as e:
-        return f"❌ Error al obtener estadísticas: {e}"
+        return f" Error al obtener estadísticas: {e}"

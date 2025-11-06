@@ -39,4 +39,4 @@ class ConsolePresenter(Presenter):
     
     def print_error(self, error: str) -> None:
         """Imprime un error"""
-        print(f"❌ Error: {error}")
+        print(f" Error: {error}")

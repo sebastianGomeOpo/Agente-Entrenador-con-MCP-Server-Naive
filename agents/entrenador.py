@@ -4,9 +4,9 @@
 # Este archivo define el StateGraph que orquesta todo el flujo (C-R-G + Legacy).
 # 
 # CORRECCIONES APLICADAS (2025-10-27):
-# - ✅ Routers NO modifican el estado (solo leen y rutean)
-# - ✅ Toda validación movida a los nodos correspondientes
-# - ✅ Respeto total del patrón LangGraph
+# -  Routers NO modifican el estado (solo leen y rutean)
+# -  Toda validación movida a los nodos correspondientes
+# -  Respeto total del patrón LangGraph
 # -----------------------------------------------------------------------------
 
 from langgraph.graph import StateGraph, END
@@ -197,10 +197,10 @@ def build_graph():
     # 6. Compilar el grafo
     try:
         graph = workflow.compile()
-        logger.info("✅ Grafo compilado exitosamente.")
+        logger.info(" Grafo compilado exitosamente.")
         return graph
     except Exception as e:
-        logger.exception(f"❌ Error CRÍTICO compilando el grafo: {e}")
+        logger.exception(f" Error CRÍTICO compilando el grafo: {e}")
         raise
 
 

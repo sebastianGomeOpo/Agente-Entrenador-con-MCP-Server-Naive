@@ -1,8 +1,12 @@
 # FILENAME: agents/nodes/legacy.py
 # -----------------------------------------------------------------------------
-# Este archivo contiene nodos para compatibilidad con el agente "legacy"
-# (Fase 1), permitiendo al grafo C-R-G invocar las herramientas
-# antiguas de registro y consulta.
+# Nodos Legacy - VERSIÓN MODIFICADA PARA MCP
+# 
+# CAMBIOS PRINCIPALES:
+#  Eliminadas importaciones de tools/ locales
+#  Añadida importación de MCPClient
+#  Las llamadas a herramientas ahora van al servidor MCP
+#  Se mantiene el parseo con LLM intacto
 # -----------------------------------------------------------------------------
 
 from typing import Optional
@@ -12,42 +16,45 @@ from agents.graph_state import GraphState
 from utils.logger import setup_logger
 from config.settings import Config
 
-# --- 💡 MODIFICACIÓN: Nuevas importaciones para parseo con LLM 💡 ---
+# --- 💡 MODIFICACIÓN: Importar MCPClient en lugar de tools locales 💡 ---
+from mcp_client import MCPClient
+# ------------------------------------------------------------------
+
+# --- 💡 MODIFICACIÓN: Importaciones para parseo con LLM (sin cambios) 💡 ---
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.exceptions import OutputParserException
+from pydantic import BaseModel, Field
 # ------------------------------------------------------------------
-
-
-# Importaciones de herramientas Legacy y su contexto
-# CRÍTICO: Los nodos legacy deben configurar el UserContext
-# tal como lo hacía el TrainingToolsFactory
-try:
-    from tools._base import UserContext, set_user_context
-    from tools.registro import registrar_ejercicio, EjercicioEstructurado
-    from tools.historial import consultar_historial
-except ImportError as e:
-    print(f"Error importando herramientas legacy: {e}. Los nodos legacy fallarán.")
-    # Permite que el módulo se importe pero las funciones fallen
-    UserContext = None
-    set_user_context = None
-    registrar_ejercicio = None
-    consultar_historial = None
-    EjercicioEstructurado = None
-
 
 logger = setup_logger(__name__)
 
-# -----------------------------------------------------------------------------
-# NODO: CALL LEGACY REGISTER
-# -----------------------------------------------------------------------------
+# --- 💡 MODIFICACIÓN: Modelo Pydantic para parseo (sin cambios) 💡 ---
+class EjercicioEstructurado(BaseModel):
+    """Estructura de datos para un ejercicio parseado por LLM"""
+    ejercicio: str = Field(..., description="Nombre del ejercicio")
+    series: int = Field(..., description="Número de series")
+    repeticiones: int = Field(..., description="Repeticiones por serie")
+    peso_kg: float = Field(..., description="Peso en kg")
+# ------------------------------------------------------------------
 
+
+# -----------------------------------------------------------------------------
+# FUNCIÓN AUXILIAR: PARSEO CON LLM (SIN CAMBIOS)
+# -----------------------------------------------------------------------------
 
 def _parse_with_llm(user_message: str) -> Optional[EjercicioEstructurado]:
     """
     Usa un LLM para extraer datos de ejercicio del lenguaje natural.
-    Retorna un objeto EjercicioEstructurado o None si falla.
+    
+    NOTA: Esta función NO cambió, sigue usando el LLM para parsear.
+    
+    Args:
+        user_message: Mensaje del usuario (ej: "hice 5x5 de sentadilla con 100kg")
+        
+    Returns:
+        Objeto EjercicioEstructurado o None si falla
     """
     logger.debug(f"Intentando parsear con LLM: '{user_message}'")
 
@@ -78,7 +85,7 @@ def _parse_with_llm(user_message: str) -> Optional[EjercicioEstructurado]:
     
     Ejemplo 3:
     Usuario: "registra 50 lagartijas"
-    JSON: {{"ejercicio": "lagartijas", "series": 1, "repeticiones": 50, "peso_kg": 0.0}} (Asume 1 serie y 0kg si no se especifica)
+    JSON: {{"ejercicio": "lagartijas", "series": 1, "repeticiones": 50, "peso_kg": 0.0}}
 
     Formato de salida (SOLO JSON):
     {format_instructions}
@@ -89,11 +96,11 @@ def _parse_with_llm(user_message: str) -> Optional[EjercicioEstructurado]:
         partial_variables={"format_instructions": parser.get_format_instructions()}
     )
 
-    # 3. Definir el LLM (usando el modelo de extracción de la config)
+    # 3. Definir el LLM
     try:
         llm = ChatOpenAI(model=Config.LLM_MODEL_EXTRACT, temperature=0.0)
     except Exception as e:
-        logger.error(f"No se pudo inicializar ChatOpenAI (¿API key?): {e}")
+        logger.error(f"No se pudo inicializar ChatOpenAI: {e}")
         return None
 
     # 4. Crear y ejecutar la cadena
@@ -104,27 +111,35 @@ def _parse_with_llm(user_message: str) -> Optional[EjercicioEstructurado]:
         logger.info(f"LLM parseó exitosamente: {parsed_data}")
         return parsed_data
     except OutputParserException as e:
-        logger.warning(f"Error del parser LLM: {e}. Mensaje: '{user_message}'")
+        logger.warning(f"Error del parser LLM: {e}")
         return None
     except Exception as e:
-        logger.error(f"Error inesperado en la cadena de parseo LLM: {e}")
+        logger.error(f"Error inesperado en parseo LLM: {e}")
         return None
 
+
+# -----------------------------------------------------------------------------
+# NODO: CALL LEGACY REGISTER (MODIFICADO PARA MCP)
+# -----------------------------------------------------------------------------
 
 def call_legacy_register(state: GraphState) -> GraphState:
     """
     Nodo: call_legacy_register
-
+    
     Wrapper para la herramienta legacy 'registrar_ejercicio'.
-    Usa un LLM para parsear el user_message.
+    
+    CAMBIOS:
+    -  Ya NO importa ni llama a tools.registro directamente
+    -  Ahora usa MCPClient para llamar al servidor MCP
+    -  El parseo con LLM se mantiene sin cambios
 
     Args:
-      state (GraphState): Estado con user_id y user_message.
+        state (GraphState): Estado con user_id y user_message.
 
     Returns:
-      GraphState: Estado actualizado con respuesta_usuario o error.
+        GraphState: Estado actualizado con respuesta_usuario o error.
     """
-    logger.info("--- Entering Legacy Register Node ---")
+    logger.info("--- Entering Legacy Register Node (MCP Version) ---")
     user_id = state.get("user_id")
     user_message = state.get("user_message", "")
 
@@ -133,40 +148,63 @@ def call_legacy_register(state: GraphState) -> GraphState:
         state["step_completed"] = "call_legacy_register_error"
         return state
 
-    if not UserContext or not set_user_context or not registrar_ejercicio or not EjercicioEstructurado:
-        state["error"] = "Componentes legacy (UserContext, tools) no importados o no disponibles."
-        state["step_completed"] = "call_legacy_register_error"
-        logger.error(state["error"])
-        return state
-
     try:
-        # --- 💡 MODIFICACIÓN: Llamar al parser LLM 💡 ---
+        # ═══════════════════════════════════════════════════════════════
+        # PASO 1: Parsear mensaje con LLM (SIN CAMBIOS)
+        # ═══════════════════════════════════════════════════════════════
         logger.info(f"Iniciando parseo con LLM para: '{user_message}'")
         ejercicio_data = _parse_with_llm(user_message)
 
         if not ejercicio_data:
             logger.warning(f"El LLM no pudo parsear el mensaje: {user_message}")
-            state["error"] = "No pude entender los detalles de tu ejercicio. ¿Puedes refrasearlo?"
+            state["error"] = "No pude entender los detalles de tu ejercicio."
             state["step_completed"] = "call_legacy_register_error"
             return state
-        # ----------------------------------------------------
 
-        # 2. Configurar el contexto legacy
-        logger.debug(f"Configurando UserContext legacy para: {user_id}")
-        context = UserContext(user_id=user_id)
-        set_user_context(context)
+        # ═══════════════════════════════════════════════════════════════
+        # PASO 2: Llamar al servidor MCP (MODIFICADO)
+        # ═══════════════════════════════════════════════════════════════
+        logger.info(f"Llamando al servidor MCP para registrar ejercicio")
+        
+        # Preparar argumentos para el MCP
+        mcp_arguments = {
+            "user_id": user_id,
+            "ejercicio": ejercicio_data.ejercicio,
+            "series": ejercicio_data.series,
+            "repeticiones": ejercicio_data.repeticiones,
+            "peso_kg": ejercicio_data.peso_kg
+        }
+        
+        # Llamar al MCP server
+        mcp_client = MCPClient(server_path=str(Config.MCP_SERVER_PATH))
+        respuesta_tool = mcp_client.call_tool(
+            tool_name="registrar_ejercicio",
+            arguments=mcp_arguments
+        )
+        
+        logger.info(f"Respuesta del MCP: {respuesta_tool}")
 
-        # 3. Preparar datos y llamar a la herramienta usando .invoke()
-        # 'ejercicio_data' YA ES un objeto EjercicioEstructurado
-        logger.info(f"Invocando herramienta legacy registrar_ejercicio para {user_id}")
-        respuesta_tool = registrar_ejercicio.invoke({"datos_ejercicio": ejercicio_data})
-
-        # 4. Éxito
-        state["respuesta_usuario"] = respuesta_tool # La herramienta ya devuelve "✅ Registrado: ..."
+        # ═══════════════════════════════════════════════════════════════
+        # PASO 3: Éxito
+        # ═══════════════════════════════════════════════════════════════
+        state["respuesta_usuario"] = respuesta_tool
         state["step_completed"] = "call_legacy_register"
         logger.info(f"Registro legacy exitoso para {user_id}")
 
+    except ValueError as e:
+        # Error de la herramienta MCP (ej: validación fallida)
+        logger.error(f"Error de validación en MCP: {e}")
+        state["error"] = f"Error registrando ejercicio: {str(e)}"
+        state["step_completed"] = "call_legacy_register_error"
+        
+    except RuntimeError as e:
+        # Error de comunicación con MCP
+        logger.error(f"Error de comunicación con MCP: {e}")
+        state["error"] = f"Error comunicándose con el servidor: {str(e)}"
+        state["step_completed"] = "call_legacy_register_error"
+        
     except Exception as e:
+        # Cualquier otro error
         logger.exception(f"Error en call_legacy_register: {e}")
         state["error"] = f"Error interno al registrar ejercicio: {str(e)}"
         state["step_completed"] = "call_legacy_register_error"
@@ -176,23 +214,26 @@ def call_legacy_register(state: GraphState) -> GraphState:
 
 
 # -----------------------------------------------------------------------------
-# NODO: CALL LEGACY QUERY
+# NODO: CALL LEGACY QUERY (MODIFICADO PARA MCP)
 # -----------------------------------------------------------------------------
 
 def call_legacy_query(state: GraphState) -> GraphState:
     """
     Nodo: call_legacy_query
-
+    
     Wrapper para la herramienta legacy 'consultar_historial'.
-    Configura el UserContext requerido por la herramienta.
+    
+    CAMBIOS:
+    -  Ya NO importa ni llama a tools.historial directamente
+    -  Ahora usa MCPClient para llamar al servidor MCP
 
     Args:
-      state (GraphState): Estado con user_id.
+        state (GraphState): Estado con user_id.
 
     Returns:
-      GraphState: Estado actualizado con respuesta_usuario o error.
+        GraphState: Estado actualizado con respuesta_usuario o error.
     """
-    logger.info("--- Entering Legacy Query Node ---")
+    logger.info("--- Entering Legacy Query Node (MCP Version) ---")
     user_id = state.get("user_id")
 
     if not user_id:
@@ -200,29 +241,48 @@ def call_legacy_query(state: GraphState) -> GraphState:
         state["step_completed"] = "call_legacy_query_error"
         return state
 
-    if not UserContext or not set_user_context or not consultar_historial:
-        state["error"] = "Componentes legacy (UserContext, consultar_historial) no importados o no disponibles."
-        state["step_completed"] = "call_legacy_query_error"
-        logger.error(state["error"])
-        return state
-
     try:
-        # 1. Configurar el contexto legacy
-        logger.debug(f"Configurando UserContext legacy para: {user_id}")
-        context = UserContext(user_id=user_id)
-        set_user_context(context)
+        # ═══════════════════════════════════════════════════════════════
+        # PASO 1: Llamar al servidor MCP (MODIFICADO)
+        # ═══════════════════════════════════════════════════════════════
+        logger.info(f"Llamando al servidor MCP para consultar historial")
+        
+        # Preparar argumentos
+        mcp_arguments = {
+            "user_id": user_id,
+            "ultimos_n": 7  # Por defecto 7 ejercicios
+        }
+        
+        # Llamar al MCP server
+        mcp_client = MCPClient(server_path=str(Config.MCP_SERVER_PATH))
+        respuesta_tool = mcp_client.call_tool(
+            tool_name="consultar_historial",
+            arguments=mcp_arguments
+        )
+        
+        logger.info(f"Respuesta del MCP: {respuesta_tool[:100]}...")
 
-        # 2. Llamar a la herramienta usando .invoke()
-        logger.info(f"Invocando herramienta legacy consultar_historial para {user_id}")
-        # --- CORRECCIÓN TOOL CALL ---
-        respuesta_tool = consultar_historial.invoke({"ultimos_n": 7})
-
-        # 3. Éxito
-        state["respuesta_usuario"] = respuesta_tool # La herramienta ya devuelve el historial formateado
+        # ═══════════════════════════════════════════════════════════════
+        # PASO 2: Éxito
+        # ═══════════════════════════════════════════════════════════════
+        state["respuesta_usuario"] = respuesta_tool
         state["step_completed"] = "call_legacy_query"
         logger.info(f"Consulta legacy exitosa para {user_id}")
 
+    except ValueError as e:
+        # Error de la herramienta MCP
+        logger.error(f"Error en herramienta MCP: {e}")
+        state["error"] = f"Error consultando historial: {str(e)}"
+        state["step_completed"] = "call_legacy_query_error"
+        
+    except RuntimeError as e:
+        # Error de comunicación con MCP
+        logger.error(f"Error de comunicación con MCP: {e}")
+        state["error"] = f"Error comunicándose con el servidor: {str(e)}"
+        state["step_completed"] = "call_legacy_query_error"
+        
     except Exception as e:
+        # Cualquier otro error
         logger.exception(f"Error en call_legacy_query: {e}")
         state["error"] = f"Error interno al consultar historial: {str(e)}"
         state["step_completed"] = "call_legacy_query_error"

@@ -279,14 +279,14 @@ def mock_openai_chat_completions(monkeypatch: pytest.MonkeyPatch):
     """
     Mocks the ChatOpenAI().invoke call.
     
-    ✅ CORRECCIÓN FINAL (2025-10-26):
+     CORRECCIÓN FINAL (2025-10-26):
     - Retorna AIMessage(content=json_string)
     - Errores persisten durante reintentos (persist_error=True por defecto)
     - Se limpian automáticamente entre tests vía yield
     """
     from langchain_core.messages import AIMessage
     
-    # ✅ Estado del mock
+    #  Estado del mock
     mock_state = {
         "force_error": None,
         "persist_error": True,  # ← NUEVO: Controla si el error persiste
@@ -321,7 +321,7 @@ def mock_openai_chat_completions(monkeypatch: pytest.MonkeyPatch):
         if mock_state["force_error"] is not None:
             error = mock_state["force_error"]
             
-            # ✅ CORRECCIÓN: Solo limpiar si persist_error=False
+            #  CORRECCIÓN: Solo limpiar si persist_error=False
             if not mock_state["persist_error"]:
                 mock_state["force_error"] = None
                 print(f"[Mock OpenAI #{call_num}] Raising error (one-time): {error}")
@@ -360,7 +360,7 @@ def mock_openai_chat_completions(monkeypatch: pytest.MonkeyPatch):
             principios = create_valid_principles()
             rutina = create_valid_routine(principios)
             
-            # ✅ Serializar y envolver en AIMessage
+            #  Serializar y envolver en AIMessage
             json_output = rutina.model_dump_json(indent=2)
             return AIMessage(content=json_output)
         
@@ -388,16 +388,16 @@ def mock_openai_chat_completions(monkeypatch: pytest.MonkeyPatch):
         json_output = rutina.model_dump_json(indent=2)
         return AIMessage(content=json_output)
 
-    # ✅ Patchear el método de clase
+    #  Patchear el método de clase
     monkeypatch.setattr(
         "langchain_openai.chat_models.base.ChatOpenAI.invoke",
         mock_invoke
     )
 
-    # ✅ YIELD: Retornar el helper y limpiar al final del test
+    #  YIELD: Retornar el helper y limpiar al final del test
     yield add_mock_response
     
-    # ✅ AUTO-LIMPIEZA: Resetear estado después de cada test
+    #  AUTO-LIMPIEZA: Resetear estado después de cada test
     mock_state["force_error"] = None
     mock_state["persist_error"] = True
     mock_state["call_count"] = 0
@@ -410,7 +410,7 @@ def mock_principle_extractor_chain(monkeypatch: pytest.MonkeyPatch):
     Mocks the entire PrincipleExtractor chain's invoke method
     to bypass RAG and LLM calls for node testing.
     
-    ✅ CORRECCIÓN: Eliminar 'self' del mock_invoke para que funcione como función simple
+     CORRECCIÓN: Eliminar 'self' del mock_invoke para que funcione como función simple
     """
     mock_responses = {"default": create_valid_principles()}
 
@@ -418,7 +418,7 @@ def mock_principle_extractor_chain(monkeypatch: pytest.MonkeyPatch):
         """Set a specific response for a profile characteristic."""
         mock_responses[profile_identifier] = response
 
-    # ✅ CORRECCIÓN: Quitar 'self' - esta es una función, no un método
+    #  CORRECCIÓN: Quitar 'self' - esta es una función, no un método
     def mock_invoke(perfil_usuario: Dict[str, Any]):
         """Mocked invoke method for the extraction chain."""
         level = perfil_usuario.get("level", "unknown")
@@ -442,7 +442,7 @@ def mock_principle_extractor_chain(monkeypatch: pytest.MonkeyPatch):
             return response
 
     mock_chain = MagicMock()
-    mock_chain.invoke = mock_invoke  # ✅ Ahora funciona correctamente
+    mock_chain.invoke = mock_invoke  #  Ahora funciona correctamente
 
     monkeypatch.setattr(
         "rag.principle_extractor.PrincipleExtractor.get_extraction_chain",

@@ -79,7 +79,7 @@ def main():
     # Validar que USERS_DIR existe (buena práctica)
     if not Config.USERS_DIR.exists():
         logger.error(f"El directorio de usuarios no existe: {Config.USERS_DIR}")
-        print(f"❌ ERROR: El directorio de usuarios '{Config.USERS_DIR}' no se encontró.")
+        print(f" ERROR: El directorio de usuarios '{Config.USERS_DIR}' no se encontró.")
         sys.exit(1)
     else:
         logger.info(f"Directorio de usuarios verificado: {Config.USERS_DIR}")
@@ -106,10 +106,10 @@ def main():
                     user_file = Config.USERS_DIR / f"{new_user_id}.json"
                     if user_file.exists():
                         user_id = new_user_id
-                        print(f"✅ Logueado como: {user_id}")
+                        print(f" Logueado como: {user_id}")
                         logger.info(f"Usuario logueado: {user_id}")
                     else:
-                        print(f"❌ Error: Usuario '{new_user_id}' no encontrado en {Config.USERS_DIR}")
+                        print(f" Error: Usuario '{new_user_id}' no encontrado en {Config.USERS_DIR}")
                         logger.warning(f"Intento de login fallido: {new_user_id}")
                 else:
                     print("Formato incorrecto. Usa: 'login [user_id]' (ej: login user_001)")
@@ -120,7 +120,7 @@ def main():
                 break
 
             if not user_id:
-                print("❌ Debes hacer login primero. Usa: 'login [user_id]'")
+                print(" Debes hacer login primero. Usa: 'login [user_id]'")
                 continue
 
             # 3. Determinar request_type
@@ -153,7 +153,7 @@ def main():
             print("\n\n👋 Interrupción por usuario. Saliendo...")
             break
         except Exception as e:
-            print(f"\n❌ ERROR INESPERADO EN EL LOOP PRINCIPAL: {e}")
+            print(f"\n ERROR INESPERADO EN EL LOOP PRINCIPAL: {e}")
             logger.exception("Error fatal en el loop de main.py")
             # Considerar si salir o continuar el loop
             # break # Descomentar para salir en caso de error fatal
